@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tran Viet Hoang</title>
+<meta name="description" content="Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers, graph and tensor-level optimization, quantization and code generation for NPUs on edge devices.">
+<meta property="og:title" content="Tran Viet Hoang, AI compiler engineer">
+<meta property="og:description" content="Custom AI compilers and quantized model deployment on NPU-accelerated edge devices.">
+<meta property="og:type" content="profile">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise, an engineer's résumé with one living diagram.
+   IDEA: a chip datasheet; the page behaves like the cover sheet of an NPU spec.
+   PICTURE: a systolic array of processing elements with a data wavefront moving through it.
+   COLOUR and TYPE: wafer indigo field, white sheet, pale lilac support, teal signal; Schibsted Grotesk only.
+   LAYOUT: indigo hero band (name + array), timeline with hanging dates, compiler stages as a 4-step pipeline. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0b26);
+  --ink:light-dark(#14122e,#ecebff);
+  --muted:light-dark(#57557a,#a9a7cf);
+  --line:light-dark(#dcdaf0,#2b2860);
+  --field:light-dark(#2e2a8c,#1b1862);
+  --soft:light-dark(#eceaff,#16143d);
+  --signal:light-dark(#00857a,#43d9c7);
+  --onfield:#ffffff;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:800;margin:0 0 28px;text-wrap:balance;letter-spacing:-.01em}
+h3{font-size:20px;line-height:1.25;margin:0;font-weight:600}
+p{margin:0 0 14px;max-width:68ch}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--field);color:var(--onfield);border-bottom:1px solid rgba(255,255,255,.12)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px max(5vw,16px)}
+nav .me{font-weight:800;text-decoration:none;margin-right:auto}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav .links a{text-decoration:none;opacity:.85;padding:8px 0}
+nav .links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid currentColor}
+.btn.solid{background:var(--onfield);color:#2e2a8c;border-color:var(--onfield)}
+
+/* hero */
+.hero{background:var(--field);color:var(--onfield)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;font-weight:800;letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+.role{font-size:clamp(19px,2vw,23px);font-weight:500;margin:0 0 20px;color:#c9c6ff}
+.hero p.lead{font-size:17px;color:#e7e5ff;max-width:56ch}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.where{margin-top:18px;font-size:15px;color:#c9c6ff}
+.fig{position:relative;aspect-ratio:1/1;max-height:520px;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.pe{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.35);stroke-width:1.2}
+.pe.on{animation:wave 3.6s ease-in-out infinite}
+@keyframes wave{0%,100%{fill:rgba(255,255,255,.08)}12%{fill:#43d9c7}30%{fill:rgba(255,255,255,.08)}}
+.fig text{fill:#d9d7ff;font:500 13px "Schibsted Grotesk",system-ui,sans-serif}
+.fig .wire{stroke:rgba(255,255,255,.25);stroke-width:1.2}
+.fig .arrow{stroke:#c9c6ff;stroke-width:1.6;fill:none}
+.cap{font-size:14px;color:#c9c6ff;margin-top:10px}
+
+/* experience */
+.job{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 32px;padding:30px 0;border-top:1px solid var(--line)}
+.job:first-of-type{border-top:0;padding-top:0}
+.when{font-weight:600;color:var(--muted);white-space:nowrap;padding-top:2px}
+.org{color:var(--signal);font-weight:600;margin:2px 0 14px}
+.project{font-weight:600;margin:18px 0 8px}
+ul{margin:0;padding-left:1.15em;max-width:72ch}
+li{margin:0 0 8px}
+li::marker{color:var(--signal)}
+.now{display:inline-block;font-size:14px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:999px;padding:3px 12px;margin-left:8px;vertical-align:2px}
+
+.pipe{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;max-width:none;counter-reset:s}
+.pipe li{position:relative;margin:0;padding:18px 20px 20px;background:var(--soft);counter-increment:s}
+.pipe li+li{border-left:2px solid var(--bg)}
+.pipe li:first-child{border-radius:14px 0 0 14px}
+.pipe li:last-child{border-radius:0 14px 14px 0}
+.pipe b{display:block;font-size:16px;margin-bottom:6px}
+.pipe b::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--field);color:#fff;font-size:13px;margin-right:10px;vertical-align:1px}
+.pipe span{font-size:15px;color:var(--muted);display:block;line-height:1.5}
+
+.stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:6px 0 16px}
+.stat strong{font-size:clamp(40px,5vw,56px);line-height:1;font-weight:800;color:var(--field);letter-spacing:-.02em}
+:root[data-theme=dark] .stat strong{color:#a9a4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stat strong{color:#a9a4ff}}
+.stat span{color:var(--muted);max-width:34ch}
+
+/* publication */
+.pub{background:var(--soft)}
+.pub cite{font-style:normal;font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-weight:600;display:block;max-width:40ch;margin-bottom:14px}
+.pub .authors u{text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* education + skills */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.rows{margin:0}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.rows dt{font-weight:600}
+.rows dd{margin:0;color:var(--muted)}
+.rows .yr{white-space:nowrap;color:var(--muted)}
+.skills div{grid-template-columns:10em minmax(0,1fr)}
+.skills dd{color:var(--ink)}
+
+/* footer */
+footer{background:var(--field);color:var(--onfield)}
+footer h2{color:#fff}
+footer .contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+footer .contact .btn{color:#fff}
+footer .mail{font-size:clamp(20px,2.4vw,28px);font-weight:600;margin:0 0 22px;overflow-wrap:anywhere}
+footer small{display:block;margin-top:40px;color:#c9c6ff;font-size:14px}
+
+@media (max-width:900px){
+  .pipe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pipe li,.pipe li:first-child,.pipe li:last-child{border-radius:0}
+  .pipe li:nth-child(1){border-radius:14px 0 0 0}
+  .pipe li:nth-child(2){border-radius:0 14px 0 0}
+  .pipe li:nth-child(3){border-radius:0 0 0 14px;border-left:0;border-top:2px solid var(--bg)}
+  .pipe li:nth-child(4){border-radius:0 0 14px 0;border-top:2px solid var(--bg)}
+}
+@media (max-width:760px){
+  .hero .wrap,.two{grid-template-columns:minmax(0,1fr)}
+  .fig{max-width:420px;margin:0 auto}
+  .job{grid-template-columns:minmax(0,1fr)}
+  nav .links{display:none}
+}
+@media (max-width:520px){
+  .pipe{grid-template-columns:minmax(0,1fr)}
+  .pipe li,.pipe li:nth-child(n){border-radius:0;border-left:0;border-top:2px solid var(--bg)}
+  .pipe li:first-child{border-radius:14px 14px 0 0;border-top:0}
+  .pipe li:last-child{border-radius:0 0 14px 14px}
+  .skills div{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pe.on{animation:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="me" href="#top">Tran Viet Hoang</a>
+    <div class="links">
+      <a href="#experience">Experience</a>
+      <a href="#publication">Publication</a>
+      <a href="#background">Education &amp; skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="btn solid" href="cv.pdf">Download CV</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Tran Viet Hoang</h1>
+      <p class="role">AI compiler engineer</p>
+      <p class="lead">I build compilers that take deep learning models from high-level frameworks down to code that runs on custom NPUs at the edge. My work spans graph and tensor-level optimization, quantization, memory planning and code generation for the hardware.</p>
+      <div class="actions">
+        <a class="btn solid" href="#experience">See my work</a>
+        <a class="btn" href="https://github.com/hoangtv2000">GitHub</a>
+        <a class="btn" href="https://linkedin.com/in/viet-hoang-tran-a71568229">LinkedIn</a>
+      </div>
+      <p class="where">Hanoi, Vietnam</p>
+    </div>
+    <div>
+      <div class="fig">
+        <svg id="array" viewBox="0 0 420 420" role="img" aria-label="Diagram of a 6 by 6 systolic array: activations enter from the left, weights from the top, and a wave of computation moves diagonally across the processing elements.">
+          <text x="52" y="34">weights</text>
+          <path class="arrow" d="M120 18 v24 m-5 -7 l5 7 l5 -7"/>
+          <text x="0" y="0" text-anchor="middle" transform="translate(26 200) rotate(-90)">activations</text>
+          <path class="arrow" d="M20 268 h24 m-7 -5 l7 5 l-7 5"/>
+          <g id="pes"></g>
+          <text x="52" y="412">partial sums out</text>
+          <path class="arrow" d="M170 396 v18 m-5 -7 l5 7 l5 -7"/>
+        </svg>
+      </div>
+      <p class="cap">A systolic array, the compute fabric many of my compiler targets are built around.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="experience" aria-labelledby="exp-h">
+  <div class="wrap">
+    <h2 id="exp-h">Experience</h2>
+
+    <article class="job">
+      <div class="when">6/2026 – now</div>
+      <div>
+        <h3>AI Compiler Engineer <span class="now">Current</span></h3>
+        <p class="org">Chip Design Center, FPT Telecom · Hanoi</p>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="when">5/2025 – 5/2026</div>
+      <div>
+        <h3>AI Compiler Engineer</h3>
+        <p class="org">Phenikaa Semiconductor JSC, Phenikaa Group · Hanoi</p>
+        <p class="project">Built an AI compiler from scratch, from model graph to C code for an NPU</p>
+        <ol class="pipe">
+          <li><b>Graph rewriting</b><span>Graph partitioning, dead-branch elimination and constant folding on a custom graph IR. A dynamic pattern table drives node fusion and maps workloads onto the NPU's compute blocks.</span></li>
+          <li><b>Tensor-level optimization</b><span>Tensor expressions lowered to a raw tensor IR. Mutator-based tiling and operator fusion shape the data flow and fold quantization logic into the NPU's monolithic architecture.</span></li>
+          <li><b>Device passes</b><span>A pass pipeline that restructures loops and handles boundary conditions, enabling zero-copy data flow and precise hardware-intrinsic mapping in a custom tensor IR.</span></li>
+          <li><b>C code generation</b><span>A C backend for the NPU instruction set and its data types. Automated DMA load/store control built on unified static memory planning to maximize effective bandwidth.</span></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="when">7/2023 – 4/2025</div>
+      <div>
+        <h3>Algorithm Engineer</h3>
+        <p class="org">Viettel Semiconductor Center, Viettel Group · Hanoi</p>
+        <p class="project">Designed an AI framework for an edge device with a tailored hardware accelerator</p>
+        <div class="stat"><strong>40×</strong><span>faster than CPU-only inference, with a 3% accuracy trade-off, after pruning and quantization</span></div>
+        <ul>
+          <li>Led development of an automated software stack for deploying AI models on a CPU/NPU heterogeneous edge system, supporting most popular CNN models.</li>
+          <li>Implemented model compression for computer vision models: structured pruning, UINT8 and INT8 quantization.</li>
+          <li>Wrote UINT8 arithmetic implementations of neural network functions for the NPU core on hardware primitives: basic arithmetic ops, Tanh, Sigmoid, Conv2D, integer Softmax and LSTM.</li>
+          <li>Designed an automated model compiler on Apache TVM that translates LiteRT and ONNX models into optimized firmware for the device.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="when">4/2022 – 6/2023</div>
+      <div>
+        <h3>AI/ML Engineer</h3>
+        <p class="org">Evotek Vietnam Technology JSC, on-site at Military Bank · Hanoi</p>
+        <p class="project">Financial document table recognition</p>
+        <ul>
+          <li>End-to-end pipeline that reconstructs tables in financial documents: multi-class table detection (bordered and borderless) and table structure reconstruction. 91% and 84% mAP for bordered and borderless tables at a 0.75 IoU threshold.</li>
+        </ul>
+        <p class="project">AI-based fraud detection for e-KYC ID cards</p>
+        <ul>
+          <li>Recapture and glare detection for ID cards in a smart-banking workflow, integrated into the e-KYC service: 94% accuracy with a 2% false negative rate, trained on a very small dataset.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band pub" id="publication" aria-labelledby="pub-h">
+  <div class="wrap">
+    <h2 id="pub-h">Publication</h2>
+    <cite>Automated Framework for Deep Learning Model Deployment on Edge Devices with Hardware Accelerator</cite>
+    <p class="authors"><u>Viet-Hoang Tran</u>, Quang-Trung Dong, Hoang-Minh-Quang Le, Ngoc-Du Tran, Minh-Thang Nguyen and Trung-Kien Nguyen.</p>
+    <p>The 39th International Conference on Advanced Information Networking and Applications (AINA-2025).</p>
+  </div>
+</section>
+
+<section class="band" id="background" aria-labelledby="bg-h">
+  <div class="wrap two">
+    <div>
+      <h2 id="bg-h">Education</h2>
+      <dl class="rows">
+        <div><dt>Master of Computer Science</dt><dd class="yr">2025 – now</dd><dd>Phenikaa University</dd></div>
+        <div><dt>Bachelor of Computer Science</dt><dd class="yr">2018 – 2022</dd><dd>University of Information Technology, VNU-HCM</dd></div>
+      </dl>
+      <h3 style="margin-top:32px">Bachelor thesis</h3>
+      <p style="margin-top:8px"><b>COVID-19 and viral pneumonia diagnosis from chest X-ray images.</b> A comparative study of convolution and self-attention, and a diagnosis system built on Pyramid Vision Transformer. PVTv2-b2-li reached 92.99% sensitivity and 97.55% positive predictive value for COVID-19 on the COVIDx8A benchmark, with heatmaps and confidence scores to support doctors.</p>
+      <p><a href="https://github.com/hoangtv2000/COViT">Report and source code on GitHub</a></p>
+    </div>
+    <div>
+      <h2>Skills</h2>
+      <dl class="rows skills">
+        <div><dt>Programming</dt><dd>Python, C, C++</dd></div>
+        <div><dt>ML frameworks</dt><dd>PyTorch ecosystem, TensorFlow</dd></div>
+        <div><dt>Compilers</dt><dd>Apache TVM, MLIR</dd></div>
+        <div><dt>Tools</dt><dd>Git, Docker</dd></div>
+        <div><dt>Languages</dt><dd>English (TOEIC listening and reading 850, speaking and writing 290)</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band" id="contact">
+  <div class="wrap">
+    <h2>Get in touch</h2>
+    <p class="mail"><a href="mailto:hoangtv21082000@gmail.com">hoangtv21082000@gmail.com</a></p>
+    <div class="contact">
+      <a class="btn" href="https://github.com/hoangtv2000">github.com/hoangtv2000</a>
+      <a class="btn" href="https://linkedin.com/in/viet-hoang-tran-a71568229">LinkedIn profile</a>
+      <a class="btn" href="cv.pdf">Download CV (PDF)</a>
+    </div>
+    <small>© 2026 Tran Viet Hoang</small>
+  </div>
+</footer>
+
+<script>
+{
+  const g = document.getElementById('pes');
+  const N = 6, S = 46, GAP = 12, X0 = 52, Y0 = 52;
+  let out = '';
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const x = X0 + c * (S + GAP), y = Y0 + r * (S + GAP);
+      if (c < N - 1) out += `<line class="wire" x1="${x + S}" y1="${y + S / 2}" x2="${x + S + GAP}" y2="${y + S / 2}"/>`;
+      if (r < N - 1) out += `<line class="wire" x1="${x + S / 2}" y1="${y + S}" x2="${x + S / 2}" y2="${y + S + GAP}"/>`;
+      out += `<rect class="pe on" x="${x}" y="${y}" width="${S}" height="${S}" rx="7" style="animation-delay:${((r + c) * 0.16).toFixed(2)}s"/>`;
+    }
+  }
+  g.innerHTML = out;
+}
+</script>
+</body>
