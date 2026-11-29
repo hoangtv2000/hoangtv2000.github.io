@@ -1,0 +1,43 @@
+---
+layout: base
+body_class: blog-page
+title: Blog
+description: Personal notes from my path as an AI compiler engineer, and technical write-ups on compilers, AI algorithms and chip architecture.
+---
+{% assign journey = site.sections.journey %}
+{% assign notes = site.sections.notes %}
+<main>
+  <header class="band blog-head">
+    <div class="wrap">
+      <h1 class="page-title">Blog</h1>
+      <p class="intro">Two kinds of writing: where my path in AI compilers and chip design is taking me, and what I learn along the way about compilers, AI algorithms and chip architecture.</p>
+    </div>
+  </header>
+
+  <div class="band">
+    <div class="wrap shelves">
+      <section aria-labelledby="journey-h">
+        <h2 id="journey-h"><a href="{{ journey.url | relative_url }}">{{ journey.title }}</a></h2>
+        <p class="blurb">{{ journey.blurb }}</p>
+        {% assign list = site.posts | where: 'section', 'journey' %}
+        {% assign empty_text = 'The first post is on its way.' %}
+        {% assign show_section = false %}
+        {% assign max = 5 %}
+        {% include post-list.html %}
+        {% if list.size > 5 %}<p><a class="more" href="{{ journey.url | relative_url }}">All journey posts</a></p>{% endif %}
+      </section>
+
+      <section aria-labelledby="notes-h">
+        <h2 id="notes-h"><a href="{{ notes.url | relative_url }}">{{ notes.title }}</a></h2>
+        <p class="blurb">{{ notes.blurb }}</p>
+        {% include topic-chips.html %}
+        {% assign list = site.posts | where: 'section', 'notes' %}
+        {% assign empty_text = 'The first note is on its way.' %}
+        {% assign show_section = false %}
+        {% assign max = 5 %}
+        {% include post-list.html %}
+        {% if list.size > 5 %}<p><a class="more" href="{{ notes.url | relative_url }}">All technical notes</a></p>{% endif %}
+      </section>
+    </div>
+  </div>
+</main>

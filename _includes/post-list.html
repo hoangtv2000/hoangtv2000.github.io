@@ -1,0 +1,24 @@
+{% comment %}
+  Renders the posts in `list` (assign it before including).
+  Optional: `max` = how many to show; `empty_text` = text shown when there are no posts; `show_section` = true to label each post with its section.
+{% endcomment %}
+{% if list.size > 0 %}
+<ol class="posts">
+  {% assign lim = max | default: 1000 %}
+  {% for post in list limit: lim %}
+  <li>
+    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+    <div>
+      <a class="ptitle" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+      <div class="tags">
+        {% if show_section %}{% assign sec = site.sections[post.section] %}{% if sec %}<a class="tag sec" href="{{ sec.url | relative_url }}">{{ sec.title }}</a>{% endif %}{% endif %}
+        {% for t in post.topics %}{% assign topic = site.topics | where: 'slug', t | first %}{% if topic %}<a class="tag" href="{{ '/blog/notes/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a>{% endif %}{% endfor %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty">{{ empty_text | default: 'No posts yet.' }}</p>
+{% endif %}

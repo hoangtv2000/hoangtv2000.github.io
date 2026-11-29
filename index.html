@@ -1,161 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tran Viet Hoang</title>
-<meta name="description" content="Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers, graph and tensor-level optimization, quantization and code generation for NPUs on edge devices.">
-<meta property="og:title" content="Tran Viet Hoang, AI compiler engineer">
-<meta property="og:description" content="Custom AI compilers and quantized model deployment on NPU-accelerated edge devices.">
-<meta property="og:type" content="profile">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE: calm, precise, an engineer's résumé with one living diagram.
-   IDEA: a chip datasheet; the page behaves like the cover sheet of an NPU spec.
-   PICTURE: a systolic array of processing elements with a data wavefront moving through it.
-   COLOUR and TYPE: wafer indigo field, white sheet, pale lilac support, teal signal; Schibsted Grotesk only.
-   LAYOUT: indigo hero band (name + array), timeline with hanging dates, compiler stages as a 4-step pipeline. */
-:root{
-  color-scheme:light;
-  --bg:#ffffff;
-  --ink:#000000;
-  --muted:#4a4a4a;
-  --line:#e3e3e3;
-  --field:#ffffff;
-  --soft:#f5f5f5;
-  --signal:#00857a;
-  --onfield:#000000;
-}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-a{color:inherit}
-a:focus-visible,button:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
-h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:800;margin:0 0 28px;text-wrap:balance;letter-spacing:-.01em}
-h3{font-size:20px;line-height:1.25;margin:0;font-weight:600}
-p{margin:0 0 14px;max-width:68ch}
-
-/* nav */
-nav{position:sticky;top:0;z-index:5;background:#fff;color:#000;border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px max(5vw,16px)}
-nav .me{font-weight:800;text-decoration:none;margin-right:auto}
-nav .links{display:flex;flex-wrap:wrap;gap:4px 18px}
-nav .links a{text-decoration:none;opacity:.85;padding:8px 0}
-nav .links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid currentColor}
-.btn.solid{background:#000;color:#fff;border-color:#000}
-
-/* hero */
-.hero{background:#fff;color:#000;border-bottom:1px solid var(--line)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.hero h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;font-weight:800;letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
-.role{font-size:clamp(19px,2vw,23px);font-weight:500;margin:0 0 20px;color:var(--muted)}
-.hero p.lead{font-size:17px;max-width:56ch}
-.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.where{margin-top:18px;font-size:15px;color:var(--muted)}
-.fig{position:relative;aspect-ratio:1/1;max-height:520px;width:100%}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.pe{fill:#f3f3f3;stroke:#8a8a8a;stroke-width:1.2}
-.pe.on{animation:wave 3.6s ease-in-out infinite}
-@keyframes wave{0%,100%{fill:#f3f3f3}12%{fill:#2fc2ae}30%{fill:#f3f3f3}}
-.fig text{fill:#222;font:500 13px "Schibsted Grotesk",system-ui,sans-serif}
-.fig .wire{stroke:#c4c4c4;stroke-width:1.2}
-.fig .arrow{stroke:#444;stroke-width:1.6;fill:none}
-.cap{font-size:14px;color:var(--muted);margin-top:10px}
-
-/* experience */
-.job{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 32px;padding:30px 0;border-top:1px solid var(--line)}
-.job:first-of-type{border-top:0;padding-top:0}
-.when{font-weight:600;color:var(--muted);white-space:nowrap;padding-top:2px}
-.org{color:var(--muted);font-weight:500;margin:2px 0 14px}
-.project{font-weight:600;margin:18px 0 8px}
-ul{margin:0;padding-left:1.15em;max-width:72ch}
-li{margin:0 0 8px}
-li::marker{color:var(--ink)}
-.now{display:inline-block;font-size:14px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:999px;padding:3px 12px;margin-left:8px;vertical-align:2px}
-
-.pipe{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;max-width:none;counter-reset:s}
-.pipe li{position:relative;margin:0;padding:18px 20px 20px;background:var(--soft);counter-increment:s}
-.pipe li+li{border-left:2px solid var(--bg)}
-.pipe li:first-child{border-radius:14px 0 0 14px}
-.pipe li:last-child{border-radius:0 14px 14px 0}
-.pipe b{display:block;font-size:16px;margin-bottom:6px}
-.pipe b::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#000;color:#fff;font-size:13px;margin-right:10px;vertical-align:1px}
-.pipe span{font-size:15px;color:var(--muted);display:block;line-height:1.5}
-
-.stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:6px 0 16px}
-.stat strong{font-size:clamp(40px,5vw,56px);line-height:1;font-weight:800;color:#000;letter-spacing:-.02em}
-.stat span{color:var(--muted);max-width:34ch}
-
-/* publication */
-main>.band+.band,footer{border-top:1px solid var(--line)}
-.paperfig{margin:28px 0 0;max-width:720px}
-.paperfig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
-.paperfig figcaption{font-size:14px;color:var(--muted);margin-top:10px}
-.pub cite{font-style:normal;font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-weight:600;display:block;max-width:40ch;margin-bottom:14px}
-.pub .authors u{text-decoration-color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
-
-/* education + skills */
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
-.rows{margin:0}
-.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
-.rows dt{font-weight:600}
-.rows dd{margin:0;color:var(--muted)}
-.rows .yr{white-space:nowrap;color:var(--muted)}
-.skills div{grid-template-columns:10em minmax(0,1fr)}
-.skills dd{color:var(--ink)}
-
-/* footer */
-footer .contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-footer .mail{font-size:clamp(20px,2.4vw,28px);font-weight:600;margin:0 0 22px;overflow-wrap:anywhere}
-footer small{display:block;margin-top:40px;color:var(--muted);font-size:14px}
-
-@media (max-width:900px){
-  .pipe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .pipe li,.pipe li:first-child,.pipe li:last-child{border-radius:0}
-  .pipe li:nth-child(1){border-radius:14px 0 0 0}
-  .pipe li:nth-child(2){border-radius:0 14px 0 0}
-  .pipe li:nth-child(3){border-radius:0 0 0 14px;border-left:0;border-top:2px solid var(--bg)}
-  .pipe li:nth-child(4){border-radius:0 0 14px 0;border-top:2px solid var(--bg)}
-}
-@media (max-width:760px){
-  .hero .wrap,.two{grid-template-columns:minmax(0,1fr)}
-  .fig{max-width:420px;margin:0 auto}
-  .job{grid-template-columns:minmax(0,1fr)}
-  nav .links{display:none}
-}
-@media (max-width:520px){
-  .pipe{grid-template-columns:minmax(0,1fr)}
-  .pipe li,.pipe li:nth-child(n){border-radius:0;border-left:0;border-top:2px solid var(--bg)}
-  .pipe li:first-child{border-radius:14px 14px 0 0;border-top:0}
-  .pipe li:last-child{border-radius:0 0 14px 14px}
-  .skills div{grid-template-columns:minmax(0,1fr)}
-}
-@media (prefers-reduced-motion:reduce){
-  .pe.on{animation:none}
-  html{scroll-behavior:auto}
-}
-</style>
-</head>
-<body>
-
-<nav aria-label="Main">
-  <div class="wrap">
-    <a class="me" href="#top">Tran Viet Hoang</a>
-    <div class="links">
-      <a href="#experience">Experience</a>
-      <a href="#publication">Publication</a>
-      <a href="#background">Education &amp; skills</a>
-      <a href="#contact">Contact</a>
-    </div>
-    <a class="btn solid" href="cv.pdf">Download CV</a>
-  </div>
-</nav>
-
+---
+layout: base
+body_class: home
+description: Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers, graph and tensor-level optimization, quantization and code generation for NPUs on edge devices.
+---
 <header class="hero band" id="top">
   <div class="wrap">
     <div>
@@ -255,7 +102,7 @@ footer small{display:block;margin-top:40px;color:var(--muted);font-size:14px}
     <p class="authors"><u>Viet-Hoang Tran</u>, Quang-Trung Dong, Hoang-Minh-Quang Le, Ngoc-Du Tran, Minh-Thang Nguyen and Trung-Kien Nguyen.</p>
     <p>The 39th International Conference on Advanced Information Networking and Applications (AINA-2025).</p>
     <figure class="paperfig">
-      <img src="assets/aina2025-framework.png" width="685" height="244" alt="Framework overview: the original model goes through training, structural pruning and integer-only quantization into a compressed graph-based model. Model compilation, with a Relay graph partitioner, the hardware accelerator SDK and a hardware code generator, produces firmware. A compiler for the accelerator and processor turns it into machine code that runs on the processor runtime, which invokes the hardware accelerator runtime.">
+      <img src="{{ '/assets/aina2025-framework.png' | relative_url }}" width="685" height="244" alt="Framework overview: the original model goes through training, structural pruning and integer-only quantization into a compressed graph-based model. Model compilation, with a Relay graph partitioner, the hardware accelerator SDK and a hardware code generator, produces firmware. A compiler for the accelerator and processor turns it into machine code that runs on the processor runtime, which invokes the hardware accelerator runtime.">
       <figcaption>Overview of the deployment framework, from the original model to machine code running on the accelerator and processor.</figcaption>
     </figure>
   </div>
@@ -285,20 +132,32 @@ footer small{display:block;margin-top:40px;color:var(--muted);font-size:14px}
     </div>
   </div>
 </section>
-</main>
-
-<footer class="band" id="contact">
+{% if site.posts.size > 0 %}
+<section class="band" id="writing" aria-labelledby="writing-h">
   <div class="wrap">
-    <h2>Get in touch</h2>
+    <h2 id="writing-h">Latest writing</h2>
+    {% assign list = site.posts %}
+    {% assign max = 3 %}
+    {% assign empty_text = '' %}
+    {% assign show_section = true %}
+    {% include post-list.html %}
+    <p><a class="more" href="{{ '/blog/' | relative_url }}">Go to the blog</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="band" id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <h2 id="contact-h">Get in touch</h2>
     <p class="mail"><a href="mailto:hoangtv21082000@gmail.com">hoangtv21082000@gmail.com</a></p>
     <div class="contact">
       <a class="btn" href="https://github.com/hoangtv2000">github.com/hoangtv2000</a>
       <a class="btn" href="https://linkedin.com/in/viet-hoang-tran-a71568229">LinkedIn profile</a>
-      <a class="btn" href="cv.pdf">Download CV (PDF)</a>
+      <a class="btn" href="{{ '/cv.pdf' | relative_url }}">Download CV (PDF)</a>
     </div>
-    <small>© 2026 Tran Viet Hoang</small>
   </div>
-</footer>
+</section>
+</main>
 
 <script>
 {
@@ -316,4 +175,3 @@ footer small{display:block;margin-top:40px;color:var(--muted);font-size:14px}
   g.innerHTML = out;
 }
 </script>
-</body>

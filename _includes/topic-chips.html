@@ -1,0 +1,6 @@
+<div class="chips" aria-label="Topics">
+  <a class="chip" href="{{ '/blog/notes/' | relative_url }}"{% if page.section == 'notes' %} aria-current="page"{% endif %}>All topics</a>
+  {% for t in site.topics %}
+  <a class="chip" href="{{ '/blog/notes/' | append: t.slug | append: '/' | relative_url }}"{% if page.topic == t.slug %} aria-current="page"{% endif %}>{{ t.title }}</a>
+  {% endfor %}
+</div>

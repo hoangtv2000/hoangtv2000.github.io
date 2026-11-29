@@ -1,0 +1,58 @@
+title: Tran Viet Hoang
+description: AI compiler engineer in Hanoi. Notes on compilers, AI algorithms and chip architecture, and on my own path in the field.
+url: https://hoangtv2000.github.io
+baseurl: ""
+author: Tran Viet Hoang
+lang: en
+timezone: Asia/Ho_Chi_Minh
+
+permalink: /blog/:title/
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+feed:
+  path: blog/feed.xml
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+# The two parts of the blog. A post picks one with `section:` in its front matter.
+sections:
+  journey:
+    title: Journey
+    url: /blog/journey/
+    blurb: Personal notes from my path as an AI compiler engineer, the projects, the turns, and what I learned on the way.
+  notes:
+    title: Technical notes
+    url: /blog/notes/
+    blurb: Write-ups on compilers, AI algorithms and chip architecture, from IR design to quantization to how the hardware runs it.
+
+# Topics for technical notes. A post lists them with `topics: [compiler, chip-architecture]`.
+topics:
+  - slug: compiler
+    title: Compiler
+    blurb: IR design, lowering pipelines, MLIR and TVM, scheduling and code generation.
+  - slug: ai-algorithms
+    title: AI algorithms
+    blurb: Quantization, pruning, integer-only arithmetic and the models behind them.
+  - slug: chip-architecture
+    title: Chip architecture
+    blurb: NPUs, systolic arrays, memory hierarchies and how software meets hardware.

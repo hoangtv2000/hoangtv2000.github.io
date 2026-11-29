@@ -1,0 +1,41 @@
+---
+layout: base
+body_class: post-page
+---
+{% assign sec = site.sections[page.section] %}
+{% assign words = content | strip_html | number_of_words %}
+{% assign minutes = words | divided_by: 200 | plus: 1 %}
+<main class="band">
+  <article class="article">
+    <header class="post-head">
+      <p class="crumbs"><a href="{{ '/blog/' | relative_url }}">Blog</a>{% if sec %} / <a href="{{ sec.url | relative_url }}">{{ sec.title }}</a>{% endif %}</p>
+      <h1>{{ page.title }}</h1>
+      {% if page.description %}<p class="dek">{{ page.description }}</p>{% endif %}
+      <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time><span>{{ minutes }} min read</span></p>
+      {% if page.topics.size > 0 %}
+      <div class="tags">
+        {% for t in page.topics %}{% assign topic = site.topics | where: 'slug', t | first %}{% if topic %}<a class="tag" href="{{ '/blog/notes/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a>{% endif %}{% endfor %}
+      </div>
+      {% endif %}
+    </header>
+
+    <div class="prose">
+      {{ content }}
+    </div>
+
+    {% assign same = site.posts | where: 'section', page.section %}
+    {% assign newer = nil %}{% assign older = nil %}
+    {% for p in same %}
+      {% if p.url == page.url %}
+        {% assign i_newer = forloop.index0 | minus: 1 %}
+        {% assign i_older = forloop.index0 | plus: 1 %}
+        {% if i_newer >= 0 %}{% assign newer = same[i_newer] %}{% endif %}
+        {% assign older = same[i_older] %}
+      {% endif %}
+    {% endfor %}
+    <nav class="pager" aria-label="More in {{ sec.title | default: 'the blog' }}">
+      {% if older %}<a class="prev" href="{{ older.url | relative_url }}"><small>Older</small>{{ older.title }}</a>{% else %}<span></span>{% endif %}
+      {% if newer %}<a class="next" href="{{ newer.url | relative_url }}"><small>Newer</small>{{ newer.title }}</a>{% endif %}
+    </nav>
+  </article>
+</main>
