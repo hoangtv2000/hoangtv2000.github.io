@@ -20,6 +20,7 @@ description: Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers
       <div class="fig">
         <canvas id="sa" role="img" aria-label="Animation of a 4 by 4 output-stationary systolic array computing C = A × B. Rows of input A stream in from the left and columns of weight B stream in from the top, skewed by one cycle. Each processing element multiplies the pair it receives and adds the product to its accumulator. When all products are summed, the accumulators turn into outputs that drain down, row by row, into memory."></canvas>
       </div>
+      <div class="sa-bar"><button class="sa-toggle" id="sa-toggle" type="button">Pause animation</button></div>
       <p class="cap" id="sa-phase">Each PE multiplies a × b and adds it to its accumulator.</p>
       <ul class="sa-legend">
         <li><span class="sw"><i class="in" style="background:#2563eb"></i><i class="in" style="background:#0d9488"></i><i class="in" style="background:#4f46e5"></i><i class="in" style="background:#0891b2"></i></span>Input A, one colour per row</li>
@@ -180,7 +181,12 @@ description: Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers
     const a = p(c1), b = p(c2);
     return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
   };
-  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  const rr = (x, y, w, h, r) => {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  };
 
   function sizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
@@ -307,17 +313,27 @@ description: Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers
     setPhase(t);
   }
 
+  // Autoplays; starts paused only if the visitor's device asks for reduced motion.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let t0 = performance.now(), visible = true, raf = 0;
+  const btn = document.getElementById('sa-toggle');
+  let playing = !still.matches, visible = true, raf = 0, tau = 5.2, last = 0;
   function frame(now) {
-    draw(((now - t0) / CYC) % L);
-    raf = visible && !still.matches ? requestAnimationFrame(frame) : 0;
+    if (last) tau = (tau + (now - last) / CYC) % L;
+    last = now;
+    draw(tau);
+    raf = playing && visible ? requestAnimationFrame(frame) : 0;
+    if (!raf) last = 0;
   }
-  function start() { if (!raf && visible && !still.matches) raf = requestAnimationFrame(frame); }
-  function render() { sizeCanvas(); if (still.matches) draw(5.2); else start(); }
+  function start() { if (!raf && playing && visible) raf = requestAnimationFrame(frame); }
+  function label() {
+    btn.textContent = playing ? 'Pause animation' : 'Play animation';
+    btn.setAttribute('aria-pressed', String(!playing));
+  }
+  btn.addEventListener('click', () => { playing = !playing; label(); start(); });
+  function render() { sizeCanvas(); draw(tau); start(); }
+  label();
   const ro = new ResizeObserver(render); ro.observe(cv);
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; start(); });
   io.observe(cv);
-  still.addEventListener('change', render);
 }
 </script>
