@@ -18,17 +18,15 @@ description: Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers
     </div>
     <div>
       <div class="fig">
-        <svg id="array" viewBox="0 0 420 420" role="img" aria-label="Diagram of a 6 by 6 systolic array: activations enter from the left, weights from the top, and a wave of computation moves diagonally across the processing elements.">
-          <text x="52" y="34">weights</text>
-          <path class="arrow" d="M120 18 v24 m-5 -7 l5 7 l5 -7"/>
-          <text x="0" y="0" text-anchor="middle" transform="translate(26 200) rotate(-90)">activations</text>
-          <path class="arrow" d="M20 268 h24 m-7 -5 l7 5 l-7 5"/>
-          <g id="pes"></g>
-          <text x="52" y="412">partial sums out</text>
-          <path class="arrow" d="M170 396 v18 m-5 -7 l5 7 l5 -7"/>
-        </svg>
+        <canvas id="sa" role="img" aria-label="Animation of a 4 by 4 output-stationary systolic array computing C = A × B. Rows of input A stream in from the left and columns of weight B stream in from the top, skewed by one cycle. Each processing element multiplies the pair it receives and adds the product to its accumulator. When all products are summed, the accumulators turn into outputs that drain down, row by row, into memory."></canvas>
       </div>
-      <p class="cap">A systolic array, the compute fabric many of my compiler targets are built around.</p>
+      <p class="cap" id="sa-phase">Each PE multiplies a × b and adds it to its accumulator.</p>
+      <ul class="sa-legend">
+        <li><span class="sw"><i class="in" style="background:#2563eb"></i><i class="in" style="background:#0d9488"></i><i class="in" style="background:#4f46e5"></i><i class="in" style="background:#0891b2"></i></span>Input A, one colour per row</li>
+        <li><span class="sw"><i class="wt" style="background:#ea580c"></i><i class="wt" style="background:#dc2626"></i><i class="wt" style="background:#ca8a04"></i><i class="wt" style="background:#be185d"></i></span>Weight B, one colour per column</li>
+        <li><span class="sw"><i class="acc"></i></span>Accumulator, darker as partial sums add up</li>
+        <li><span class="sw"><i class="out"></i></span>Output C</li>
+      </ul>
     </div>
   </div>
 </header>
@@ -161,17 +159,165 @@ description: Tran Viet Hoang, AI compiler engineer in Hanoi. Custom AI compilers
 
 <script>
 {
-  const g = document.getElementById('pes');
-  const N = 6, S = 46, GAP = 12, X0 = 52, Y0 = 52;
-  let out = '';
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      const x = X0 + c * (S + GAP), y = Y0 + r * (S + GAP);
-      if (c < N - 1) out += `<line class="wire" x1="${x + S}" y1="${y + S / 2}" x2="${x + S + GAP}" y2="${y + S / 2}"/>`;
-      if (r < N - 1) out += `<line class="wire" x1="${x + S / 2}" y1="${y + S}" x2="${x + S / 2}" y2="${y + S + GAP}"/>`;
-      out += `<rect class="pe on" x="${x}" y="${y}" width="${S}" height="${S}" rx="7" style="animation-delay:${((r + c) * 0.16).toFixed(2)}s"/>`;
-    }
+  const cv = document.getElementById('sa');
+  const ctx = cv.getContext('2d');
+  const phaseEl = document.getElementById('sa-phase');
+  const N = 4, S = 64, P = 82, X0 = 110, Y0 = 100, W = 440, H = 520;
+  const A = [[1,2,0,1],[3,1,2,0],[0,1,1,2],[2,0,1,1]];
+  const B = [[1,0,2,1],[0,1,1,0],[2,1,0,1],[1,2,1,0]];
+  const C = A.map(r => B[0].map((_, j) => r.reduce((s, a, k) => s + a * B[k][j], 0)));
+  const IN = ['#2563eb','#0d9488','#4f46e5','#0891b2'];
+  const WT = ['#ea580c','#dc2626','#ca8a04','#be185d'];
+  const OUT = '#7c3aed';
+  const CYC = 640, T_COMP = 3 * (N - 1) + 1, T_CONV = T_COMP + 1, T_DRAIN = T_CONV + N, T_HOLD = T_DRAIN + 1.2, L = T_HOLD + 0.6;
+  const FONT = '"Schibsted Grotesk", system-ui, sans-serif';
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const step = t => Math.floor(t) + ease(t - Math.floor(t));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const cx = j => X0 + j * P + S / 2, cy = i => Y0 + i * P + S / 2;
+  const mix = (c1, c2, t) => {
+    const p = c => [1, 3, 5].map(o => parseInt(c.slice(o, o + 2), 16));
+    const a = p(c1), b = p(c2);
+    return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+  };
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+
+  function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(cv.clientWidth * dpr);
+    cv.height = Math.round(cv.clientHeight * dpr);
+    const s = cv.width / W;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
   }
-  g.innerHTML = out;
+
+  function token(x, y, v, color, alpha, diamond) {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    if (diamond) { ctx.moveTo(x, y - 13); ctx.lineTo(x + 13, y); ctx.lineTo(x, y + 13); ctx.lineTo(x - 13, y); ctx.closePath(); }
+    else ctx.arc(x, y, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 12px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(v, x, y + .5);
+    ctx.globalAlpha = 1;
+  }
+
+  function outTile(x, y, v, sx, alpha) {
+    if (alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(sx, 1);
+    rr(-(S - 10) / 2, -(S - 10) / 2, S - 10, S - 10, 10); ctx.fillStyle = OUT; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '800 20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(v, 0, 1); ctx.restore();
+  }
+
+  let lastPhase = '';
+  function setPhase(t) {
+    const s = t < 1 ? 'Inputs stream in from the left, weights from the top, one cycle apart.'
+      : t < T_COMP ? 'Each PE multiplies a × b and adds it to its accumulator.'
+      : t < T_CONV ? 'Every accumulator now holds one finished element of C = A × B.'
+      : 'Outputs drain down, row by row, to memory.';
+    if (s !== lastPhase) { phaseEl.textContent = s; lastPhase = s; }
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    const fade = t > T_HOLD ? 1 - (t - T_HOLD) / (L - T_HOLD) : 1;
+    const ts = step(Math.min(t, T_COMP + .99));
+
+    // labels
+    ctx.fillStyle = '#222'; ctx.font = '600 13px ' + FONT; ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillText('Weight B ↓', X0 - 18, 20);
+    ctx.fillText('Input A →', 6, Y0 - 12);
+    ctx.fillText('Output C', 6, Y0 + N * P + S / 2 + 4);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#4a4a4a';
+    ctx.fillText(t < T_COMP ? 'cycle ' + Math.min(Math.floor(t) + 1, T_COMP) : t < T_CONV ? 'done' : 'drain', W - 6, 20);
+
+    // data lanes
+    ctx.strokeStyle = '#d6d6d6'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < N; i++) { ctx.beginPath(); ctx.moveTo(6, cy(i) - 16); ctx.lineTo(W - 4, cy(i) - 16); ctx.stroke(); }
+    for (let j = 0; j < N; j++) { ctx.beginPath(); ctx.moveTo(cx(j) - 16, 30); ctx.lineTo(cx(j) - 16, Y0 + (N - 1) * P + S + 6); ctx.stroke(); }
+
+    // output tray
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#b9b9b9';
+    for (let j = 0; j < N; j++) { rr(X0 + j * P + 4, Y0 + N * P + 4, S - 8, S - 8, 10); ctx.stroke(); }
+    ctx.setLineDash([]);
+
+    // PEs
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = X0 + j * P, y = Y0 + i * P;
+      const fl = Math.floor(Math.min(t, T_COMP));
+      const count = t < T_COMP ? clamp(fl - i - j + 1, 0, N) : N;
+      let sum = 0; for (let k = 0; k < count; k++) sum += A[i][k] * B[k][j];
+      const kk = fl - i - j, fr = t - fl;
+      const pulse = t < T_COMP && kk >= 0 && kk < N && fr < .5 ? fr / .5 : -1;
+      const sc = pulse >= 0 ? 1 + .07 * Math.sin(pulse * Math.PI) : 1;
+      ctx.save(); ctx.translate(x + S / 2, y + S / 2); ctx.scale(sc, sc);
+      rr(-S / 2, -S / 2, S, S, 12);
+      ctx.fillStyle = '#f4f4f4'; ctx.fill();
+      ctx.strokeStyle = '#8a8a8a'; ctx.lineWidth = 1.3; ctx.stroke();
+      // accumulator (flips into an output during conversion)
+      const showAcc = t < T_CONV, conv = clamp(t - T_COMP, 0, 1), f = ease(conv);
+      if (showAcc && count > 0) {
+        const sx = t < T_COMP ? 1 : Math.abs(Math.cos(f * Math.PI));
+        if (f < .5) {
+          ctx.save(); ctx.scale(sx, 1); ctx.globalAlpha = fade;
+          rr(-S / 2 + 3, -S / 2 + 3, S - 6, S - 6, 10);
+          ctx.fillStyle = mix('#dcfce7', '#4ade80', (count - 1) / (N - 1)); ctx.fill();
+          ctx.fillStyle = '#14532d'; ctx.font = '800 17px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(sum, 15, 16);
+          ctx.restore();
+        } else outTile(0, 0, C[i][j], sx, fade);
+      }
+      ctx.restore();
+      if (pulse >= 0) {
+        ctx.strokeStyle = 'rgba(22,163,74,' + (1 - pulse) + ')'; ctx.lineWidth = 2.5;
+        rr(x - 4 - pulse * 7, y - 4 - pulse * 7, S + 8 + pulse * 14, S + 8 + pulse * 14, 14 + pulse * 4); ctx.stroke();
+      }
+    }
+
+    // streaming tokens
+    if (t < T_COMP + .9) {
+      const tail = t > T_COMP ? 1 - (t - T_COMP) / .9 : 1;
+      for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+        const c = ts - i - k;
+        const a = clamp((c + 1.75) / .5, 0, 1) * clamp(1 - (c - (N - 1)) / .55, 0, 1) * tail;
+        if (c > -1.8 && c < N) token(X0 + c * P + S / 2, cy(i) - 16, A[i][k], IN[i], a, false);
+      }
+      for (let k = 0; k < N; k++) for (let j = 0; j < N; j++) {
+        const r = ts - j - k;
+        const a = clamp((r + 1.15) / .45, 0, 1) * clamp(1 - (r - (N - 1)) / .55, 0, 1) * tail;
+        if (r > -1.2 && r < N) token(cx(j) - 16, Y0 + r * P + S / 2, B[k][j], WT[j], a, true);
+      }
+    }
+
+    // drain
+    if (t >= T_CONV) {
+      const d = step(Math.min(t - T_CONV, N));
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const r = i + d;
+        const a = (r <= N ? 1 : clamp(1 - (r - N) / .6, 0, 1)) * fade;
+        const drop = r > N ? (r - N) * 18 : 0;
+        outTile(cx(j), Y0 + Math.min(r, N) * P + S / 2 + drop, C[i][j], 1, a);
+      }
+    }
+    setPhase(t);
+  }
+
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let t0 = performance.now(), visible = true, raf = 0;
+  function frame(now) {
+    draw(((now - t0) / CYC) % L);
+    raf = visible && !still.matches ? requestAnimationFrame(frame) : 0;
+  }
+  function start() { if (!raf && visible && !still.matches) raf = requestAnimationFrame(frame); }
+  function render() { sizeCanvas(); if (still.matches) draw(5.2); else start(); }
+  const ro = new ResizeObserver(render); ro.observe(cv);
+  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; start(); });
+  io.observe(cv);
+  still.addEventListener('change', render);
 }
 </script>
